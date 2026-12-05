@@ -6,6 +6,8 @@ calamares-settings-aptosid (20261117.3) UNRELEASED; urgency=medium
   [ Kel Modderman ]
   * Calamares makes a recovery key with the TPM option, and shows it
     once on the last page.
+  * The same settings also go under the Calamares module's new name,
+    luksenroll.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 30 Nov 2026 01:32:48 +0100
 
