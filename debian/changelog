@@ -1,4 +1,4 @@
-calamares-settings-aptosid (20261117.3) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261205.1) UNRELEASED; urgency=medium
 
   [ Stefan Lippers-Hollmann ]
   * NOT RELEASED YET
@@ -11,7 +11,7 @@ calamares-settings-aptosid (20261117.3) UNRELEASED; urgency=medium
   * The TPM settings stay under luksenroll only, not the old name
     lukstpm2.
 
- -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 30 Nov 2026 01:32:48 +0100
+ -- Kel Modderman <kelvmod@gmail.com>  Sun, 06 Dec 2026 09:02:29 +1000
 
 calamares-settings-aptosid (20261117.2) unstable; urgency=medium
 
