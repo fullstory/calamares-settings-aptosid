@@ -8,6 +8,8 @@ calamares-settings-aptosid (20261117.3) UNRELEASED; urgency=medium
     once on the last page.
   * The same settings also go under the Calamares module's new name,
     luksenroll.
+  * The TPM settings stay under luksenroll only, not the old name
+    lukstpm2.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 30 Nov 2026 01:32:48 +0100
 
