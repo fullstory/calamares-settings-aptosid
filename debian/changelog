@@ -1,7 +1,4 @@
-calamares-settings-aptosid (20261205.1) UNRELEASED; urgency=medium
-
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
+calamares-settings-aptosid (20261205.1) unstable; urgency=medium
 
   [ Kel Modderman ]
   * Calamares makes a recovery key with the TPM option, and shows it
