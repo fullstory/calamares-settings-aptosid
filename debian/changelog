@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261207.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261207.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * GRUB installs into EFI/debian, where grub-efi's upgrades reinstall
     it, and the ESP mounts with iocharset ascii and utf8, so its names
     are case insensitive.
