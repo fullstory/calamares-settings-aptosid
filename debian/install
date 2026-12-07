@@ -1,7 +1,8 @@
 calamares etc
 aptosid/aptosid-bootstrap usr/lib/calamares/modules
 aptosid/aptosid-refind usr/lib/calamares/modules
-aptosid/aptosid-bios-only usr/lib/calamares/modules
+aptosid/aptosid-grub-efi usr/lib/calamares/modules
+aptosid/calamares-aptosid-gpt.service usr/lib/systemd/system
 aptosid/helpers usr/share/calamares
 aptosid/calamares-install-aptosid usr/libexec
 aptosid/calamares-install-aptosid.desktop usr/share/applications

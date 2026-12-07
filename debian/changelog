@@ -11,6 +11,8 @@ calamares-settings-aptosid (20261207.1) UNRELEASED; urgency=medium
     refuse UEFI boots of BIOS only media.
   * aptosid-bios-only's refusal shows its text: Calamares' error dialog
     hides the message when the details are empty.
+  * aptosid-bios-only is gone: grub media install on UEFI after all, on
+    GPT, with grub's EFI package from pyfll's stash in place of grub-pc.
 
  -- Kel Modderman <kelvmod@gmail.com>  Mon, 07 Dec 2026 11:33:53 +1000
 

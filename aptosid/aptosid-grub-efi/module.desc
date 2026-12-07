@@ -1,5 +1,5 @@
 ---
 type:       "job"
-name:       "aptosid-bios-only"
+name:       "aptosid-grub-efi"
 interface:  "python"
 script:     "main.py"

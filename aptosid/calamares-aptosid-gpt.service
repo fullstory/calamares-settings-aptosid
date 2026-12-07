@@ -1,0 +1,14 @@
+[Unit]
+Description=Calamares installs on GPT when a grub medium boots UEFI
+DefaultDependencies=no
+ConditionPathIsDirectory=/sys/firmware/efi/efivars
+ConditionPathIsDirectory=/var/lib/fll/grub-efi
+After=local-fs.target
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sed -i "s/^requiredPartitionTableType: msdos$$/requiredPartitionTableType: gpt/" /etc/calamares/modules/partition.conf
+
+[Install]
+WantedBy=sysinit.target
