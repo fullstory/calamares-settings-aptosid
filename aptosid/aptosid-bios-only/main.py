@@ -25,7 +25,7 @@ def pretty_name():
 
 def run():
     if libcalamares.globalstorage.value("firmwareType") == "efi":
-        return (_("This medium installs on BIOS only, but was started with "
-                  "UEFI. Start it in legacy BIOS mode, or install from a UEFI "
-                  "medium."), "")
+        return (_("This medium installs on BIOS only"),
+                _("It was started with UEFI. Start it in legacy BIOS mode, "
+                  "or install from a UEFI medium."))
     return None
