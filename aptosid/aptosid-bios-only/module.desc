@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "aptosid-bios-only"
+interface:  "python"
+script:     "main.py"
