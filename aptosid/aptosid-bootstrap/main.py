@@ -639,6 +639,12 @@ def run():
                 libcalamares.utils.target_env_process_output(
                     ["debconf-set-selections"], None,
                     "refind refind/install_to_esp boolean false\n")
+            for package in bootloader_packages(arch, efi):
+                if package.startswith("grub-efi-"):
+                    # upgrades refresh the fallback loader Calamares installs
+                    libcalamares.utils.target_env_process_output(
+                        ["debconf-set-selections"], None,
+                        package + " grub2/force_efi_extra_removable boolean true\n")
 
             report(_("Installing the base system..."), 0.6)
             libcalamares.utils.debug("installing: {!s}".format(" ".join(wanted)))
