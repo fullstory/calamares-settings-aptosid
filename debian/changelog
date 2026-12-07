@@ -7,12 +7,8 @@ calamares-settings-aptosid (20261207.1) UNRELEASED; urgency=medium
   * GRUB installs into EFI/debian, where grub-efi's upgrades reinstall
     it, and the ESP mounts with iocharset ascii and utf8, so its names
     are case insensitive.
-  * Installs go on GPT, and a new aptosid-bios-only module lets pyfll
-    refuse UEFI boots of BIOS only media.
-  * aptosid-bios-only's refusal shows its text: Calamares' error dialog
-    hides the message when the details are empty.
-  * aptosid-bios-only is gone: grub media install on UEFI after all, on
-    GPT, with grub's EFI package from pyfll's stash in place of grub-pc.
+  * Installs go on GPT. grub media install on MBR when booted BIOS, and
+    on UEFI swap grub-pc for grub's EFI package from pyfll's stash.
   * Minimal installs keep their EFI fallback loader current on upgrades
     too.
 
