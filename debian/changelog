@@ -1,3 +1,9 @@
+calamares-settings-aptosid (20261207.2) UNRELEASED; urgency=medium
+
+  * NOT RELEASED YET
+
+ -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 07 Dec 2026 21:04:43 +0100
+
 calamares-settings-aptosid (20261207.1) unstable; urgency=medium
 
   * GRUB installs into EFI/debian, where grub-efi's upgrades reinstall
