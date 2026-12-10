@@ -558,6 +558,9 @@ def target_packages(conf, arch, efi, partitions):
         wanted += tools.get((partition.get("fs") or "").lower(), [])
     if any(partition.get("luksMapperName") for partition in partitions or []):
         wanted += packages.get("luks", [])
+    unlocks = packages.get("unlock", {})
+    for partition in partitions or []:
+        wanted += unlocks.get(partition.get("luksUnlock") or "", [])
 
     wanted.append(kernel_metapackage(arch))
     wanted += bootloader_packages(arch, efi)
