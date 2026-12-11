@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261211.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261211.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * An encrypted minimal install gets the TPM2 packages only when it
     unlocks with the TPM, and libfido2-1 when it unlocks with a security
     key.
