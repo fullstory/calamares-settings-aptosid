@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261212.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261212.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * A minimal install with systemd-boot keeps its boot entries under the
     installed system's machine-id only, so the boot menu's default
     matches its kernel.
