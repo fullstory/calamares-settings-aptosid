@@ -1,8 +1,12 @@
-calamares-settings-aptosid (20261212.2) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261213.1) UNRELEASED; urgency=medium
 
+  [ Stefan Lippers-Hollmann ]
   * NOT RELEASED YET
 
- -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Sat, 12 Dec 2026 11:32:00 +0100
+  [ Kel Modderman ]
+  * A failed install no longer leaves the target's file systems mounted.
+
+ -- Kel Modderman <kelvmod@gmail.com>  Sun, 13 Dec 2026 09:53:29 +1000
 
 calamares-settings-aptosid (20261212.1) unstable; urgency=medium
 
