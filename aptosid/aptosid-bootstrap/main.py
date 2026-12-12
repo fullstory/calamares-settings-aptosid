@@ -520,6 +520,28 @@ def preserve_ssh_authorized_keys(root):
         "preserved the live medium's authorized_keys in the target's /etc/skel")
 
 
+def drop_bootstrap_entry_token(root, esp):
+    """Forget the entry token, and the boot entries filed under it, that
+    systemd-boot's postinst made from the bootstrap's machine-id."""
+    token_file = os.path.join(root, "etc/kernel/entry-token")
+    try:
+        with open(token_file) as handle:
+            token = handle.read().strip()
+    except FileNotFoundError:
+        return
+    os.remove(token_file)
+    if not re.fullmatch(r"[0-9a-f]{32}", token):
+        return
+
+    esp_root = os.path.join(root, esp.lstrip("/"))
+    shutil.rmtree(os.path.join(esp_root, token), ignore_errors=True)
+    for entry in glob.glob(os.path.join(
+            esp_root, "loader/entries", glob.escape(token) + "-*.conf")):
+        os.remove(entry)
+    libcalamares.utils.debug(
+        "dropped the bootstrap's entry token {!s}".format(token))
+
+
 def policy_rc_d(root, deny):
     """Deny (or allow again) service startup in the target while packages are
     installed there, as pyfll does for its build chroots: maintainer scripts
@@ -656,6 +678,9 @@ def run():
             policy_rc_d(root, False)
 
         preserve_ssh_authorized_keys(root)
+        if efi:
+            drop_bootstrap_entry_token(
+                root, gs.value("efiSystemPartition") or "/boot/efi")
     except subprocess.CalledProcessError as error:
         return (_("Bootstrap failed"),
                 _("The command <code>{!s}</code> returned error code {!s}.")
