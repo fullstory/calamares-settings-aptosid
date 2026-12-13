@@ -44,9 +44,6 @@ APT_OPTIONS = [
     "-o", "APT::Color=0",
 ]
 
-# The SSH public key pyfll bakes into the live medium, when one is configured.
-SSH_AUTHORIZED_KEYS = "/var/lib/fll/ssh_authorized_keys"
-
 # Firmware detection. The kernel keeps no record of what it loaded - the
 # "direct-loading" line is a dev_dbg and CONFIG_FW_LOADER_DEBUG is not set on
 # these kernels - so the question is answered from the other end: the modules
@@ -494,32 +491,6 @@ def write_resolv_conf(root):
     libcalamares.utils.warning("no resolv.conf to copy into the target")
 
 
-def preserve_ssh_authorized_keys(root):
-    """Carry the live medium's baked in SSH public key into the target.
-
-    pyfll bakes a key into /var/lib/fll/ssh_authorized_keys when one is
-    configured, and fll-live-initscripts' fll_sshd installs it for the live
-    user. That initscript is no part of an installed system, so the key goes
-    into the target's /etc/skel instead: the users module creates the account
-    with `useradd -m`, which copies skel and chowns the home directory
-    afterwards, so the new user gets the key whatever they called themselves.
-
-    Root stays out of scope, exactly as on the live medium - sshd's
-    prohibit-password plus sudo cover privileged access."""
-    if not os.path.isfile(SSH_AUTHORIZED_KEYS) or not os.path.getsize(
-            SSH_AUTHORIZED_KEYS):
-        return
-
-    ssh_dir = os.path.join(root, "etc/skel/.ssh")
-    os.makedirs(ssh_dir, exist_ok=True)
-    os.chmod(ssh_dir, 0o700)
-    authorized_keys = os.path.join(ssh_dir, "authorized_keys")
-    shutil.copy(SSH_AUTHORIZED_KEYS, authorized_keys)
-    os.chmod(authorized_keys, 0o600)
-    libcalamares.utils.debug(
-        "preserved the live medium's authorized_keys in the target's /etc/skel")
-
-
 def drop_bootstrap_entry_token(root, esp):
     """Forget the entry token, and the boot entries filed under it, that
     systemd-boot's postinst made from the bootstrap's machine-id."""
@@ -677,7 +648,6 @@ def run():
         finally:
             policy_rc_d(root, False)
 
-        preserve_ssh_authorized_keys(root)
         if efi:
             drop_bootstrap_entry_token(
                 root, gs.value("efiSystemPartition") or "/boot/efi")
