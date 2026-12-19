@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261213.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261213.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * A failed install no longer leaves the target's file systems mounted.
   * A full install keeps the live medium's SSH key for the new user too,
     like a minimal one.
