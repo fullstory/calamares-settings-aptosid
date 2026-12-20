@@ -10,11 +10,13 @@ create-icons:
 		false ; \
 	fi
 	
-	for f in aptosid-icon aptosid aptosid2; do \
-		[ -r  $(CURDIR)/calamares/branding/aptosid/$${f}.svg ] || false ; \
+	# aptosid is dawn, aptosid-dusk links the pictures both share
+	for f in aptosid/aptosid-icon aptosid/aptosid aptosid/aptosid2 \
+		 aptosid-dusk/aptosid aptosid-dusk/aptosid2; do \
+		[ -r  $(CURDIR)/calamares/branding/$${f}.svg ] || false ; \
 		inkscape --export-type="png" \
-			 --export-filename="$(CURDIR)/calamares/branding/aptosid/$${f}.png" \
-			$(CURDIR)/calamares/branding/aptosid/$${f}.svg ; \
+			 --export-filename="$(CURDIR)/calamares/branding/$${f}.png" \
+			$(CURDIR)/calamares/branding/$${f}.svg ; \
 	done
 
 	# slideshow mascots (fred), rasterised larger than their small native
@@ -30,15 +32,19 @@ create-icons:
 		$(CURDIR)/calamares/branding/aptosid/unstreaked-fred.svg
 	# fred world map (thanatos sddm background), shrunk for slideshow slide 3;
 	# rendered larger than displayed so the tiled freds stay legible
-	inkscape --export-type="png" --export-height=480 \
-		--export-filename="$(CURDIR)/calamares/branding/aptosid/fred-world.png" \
-		$(CURDIR)/calamares/branding/aptosid/fred-world.svg
+	for d in aptosid aptosid-dusk; do \
+		inkscape --export-type="png" --export-height=480 \
+			--export-filename="$(CURDIR)/calamares/branding/$${d}/fred-world.png" \
+			$(CURDIR)/calamares/branding/$${d}/fred-world.svg ; \
+	done
 	# that same background carrying a single fred, for the install mode
 	# chooser: a world of freds for a full install, one fred for a minimal
 	# one. Same canvas and same export height, so the two match in the pane.
-	inkscape --export-type="png" --export-height=480 \
-		--export-filename="$(CURDIR)/calamares/branding/aptosid/lone-fred.png" \
-		$(CURDIR)/calamares/branding/aptosid/lone-fred.svg
+	for d in aptosid aptosid-dusk; do \
+		inkscape --export-type="png" --export-height=480 \
+			--export-filename="$(CURDIR)/calamares/branding/$${d}/lone-fred.png" \
+			$(CURDIR)/calamares/branding/$${d}/lone-fred.svg ; \
+	done
 	# big fred (close-up) lunging from the corner on the sign-off slide;
 	# rendered near native size so it stays crisp when shown large
 	inkscape --export-type="png" --export-height=640 \

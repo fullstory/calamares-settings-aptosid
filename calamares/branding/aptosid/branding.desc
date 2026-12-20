@@ -9,10 +9,10 @@ windowPlacement: center
 strings:
     productName:         aptosid
     shortProductName:    aptosid
-    version:             nemesis
-    shortVersion:        nemesis
-    versionedName:       aptosid nemesis
-    shortVersionedName:  aptosid nemesis
+    version:             Ψαμάθη
+    shortVersion:        Ψαμάθη
+    versionedName:       aptosid Ψαμάθη
+    shortVersionedName:  aptosid Ψαμάθη
     bootloaderEntryName: Debian
     productUrl:          https://github.com/fullstory
 
@@ -27,9 +27,9 @@ images:
 slideshow:               "show.qml"
 
 style:
-   SidebarBackground:    "#010027"
-   SidebarText:          "#FFFFFF"
-   SidebarTextCurrent:   "#fbfbfb"
-   SidebarBackgroundCurrent: "#017877"
+   SidebarBackground:    "#2b1630"
+   SidebarText:          "#f3d9a6"
+   SidebarTextCurrent:   "#2b1630"
+   SidebarBackgroundCurrent: "#f6c48a"
 
 slideshowAPI: 2

@@ -24,17 +24,19 @@ Presentation
 {
     id: presentation
 
-    // Breeze-dark palette: dark backdrop with brightened aptosid teal text.
-    // The QML only sees Calamares' own Qt palette (not the live Plasma colour
-    // scheme), and it renders light here, so emulate Breeze Dark explicitly
-    // rather than inherit a white window.
-    property color accent:   "#1abc9c"
+    // Psamathe palette. The QML only sees Calamares' own Qt palette, which
+    // renders light here, so the dawn backdrop is drawn explicitly.
+    property color accent:   "#f2b766"
+    property color body:     "#d9c294"
 
     // Dark backdrop behind every slide. It is not a Slide, so the Presentation
     // never hides it; z:-1 keeps it behind the (transparent) slides.
     Rectangle {
         anchors.fill: parent
-        color: "#232629"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#2b1630" }
+            GradientStop { position: 1.0; color: "#7a2f45" }
+        }
         z: -1
     }
 
@@ -72,7 +74,7 @@ Presentation
                 horizontalAlignment: Text.Center
                 wrapMode: Text.WordWrap
                 font.pointSize: 12; font.bold: true
-                color: presentation.accent
+                color: presentation.body
                 text: qsTr("Fully automated — blink and you'll miss it.")
             }
         }
@@ -114,7 +116,7 @@ Presentation
                     horizontalAlignment: Text.Center
                     wrapMode: Text.WordWrap
                     font.pointSize: 12; font.bold: true
-                    color: presentation.accent
+                    color: presentation.body
                     text: qsTr("One install, updated forever. Fred doesn't do reinstalls.")
                 }
             }
@@ -148,7 +150,7 @@ Presentation
                     horizontalAlignment: Text.Center
                     wrapMode: Text.WordWrap
                     font.pointSize: 12; font.bold: true
-                    color: presentation.accent
+                    color: presentation.body
                     text: qsTr("You will be assimilated.")
                 }
             }
@@ -191,7 +193,7 @@ Presentation
                 horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 font.pointSize: 12; font.bold: true
-                color: presentation.accent
+                color: presentation.body
                 text: qsTr("Docs and source code at github.com/fullstory.")
             }
         }

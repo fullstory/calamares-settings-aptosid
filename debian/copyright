@@ -7,6 +7,7 @@ Copyright: 2016-2024, Jonathan Carter <jcc@debian.org>
 License: ISC
 
 Files: calamares/branding/aptosid/*
+       calamares/branding/aptosid-dusk/*
 Copyright: 2007-2010, Bernard Gray <bernard.gray@gmail.com>
            2007-2026, Stefan Lippers-Hollmann <s.l-h@gmx.de>
            2008-2013, Niall Walsh <niallwalsh@users.berlios.de>
@@ -21,6 +22,7 @@ Copyright: 2016-2023 Jonathan Carter <jcc@debian.org>
 License: ISC
 
 Files: calamares/branding/aptosid/show.qml
+       calamares/branding/aptosid-dusk/show.qml
 Copyright: 2015, Teo Mrnjavac <teo@kde.org>
            2018-2019, Jonathan Carter <jcc@debian.org>
            2024-2026, Kel Modderman <kelvmod@gmail.com>
