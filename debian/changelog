@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261221.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261221.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * The installer uses the Ψαμάθη artwork at dawn: sidebar, welcome
     banner, slideshow colours and Fred recoloured to match. The
     aptosid-dusk branding has the same at dusk.
