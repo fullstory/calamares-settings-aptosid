@@ -1,3 +1,9 @@
+calamares-settings-aptosid (20261222.2) UNRELEASED; urgency=medium
+
+  * NOT RELEASED YET
+
+ -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Tue, 22 Dec 2026 07:35:02 +0100
+
 calamares-settings-aptosid (20261222.1) unstable; urgency=medium
 
   * The aptosid-nemesis branding has the installer's look before Ψαμάθη.
