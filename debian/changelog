@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261222.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261222.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * The aptosid-nemesis branding has the installer's look before Ψαμάθη.
   * rEFInd's icon on the installed system comes from the branding in
     use.
