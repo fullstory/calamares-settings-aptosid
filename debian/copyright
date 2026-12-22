@@ -8,6 +8,7 @@ License: ISC
 
 Files: calamares/branding/aptosid/*
        calamares/branding/aptosid-dusk/*
+       calamares/branding/aptosid-nemesis/*
 Copyright: 2007-2010, Bernard Gray <bernard.gray@gmail.com>
            2007-2026, Stefan Lippers-Hollmann <s.l-h@gmx.de>
            2008-2013, Niall Walsh <niallwalsh@users.berlios.de>
@@ -23,6 +24,7 @@ License: ISC
 
 Files: calamares/branding/aptosid/show.qml
        calamares/branding/aptosid-dusk/show.qml
+       calamares/branding/aptosid-nemesis/show.qml
 Copyright: 2015, Teo Mrnjavac <teo@kde.org>
            2018-2019, Jonathan Carter <jcc@debian.org>
            2024-2026, Kel Modderman <kelvmod@gmail.com>

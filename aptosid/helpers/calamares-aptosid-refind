@@ -59,7 +59,8 @@ EOF
     # on whichever volume holds the kernels: the root filesystem, or a
     # separate /boot partition when present. Sourced from the running
     # calamares settings on the host.
-    ICON="/etc/calamares/branding/aptosid/aptosid-icon.png"
+    BRANDING=$(sed -n 's/^branding:[[:space:]]*//p' /etc/calamares/settings.conf)
+    ICON="/etc/calamares/branding/${BRANDING}/aptosid-icon.png"
     if [ -r "${ICON}" ]; then
         if mountpoint -q "${CHROOT}/boot" 2>/dev/null; then
             cp "${ICON}" "${CHROOT}/boot/.VolumeIcon.png"
