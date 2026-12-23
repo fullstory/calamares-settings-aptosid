@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261223.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261223.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * The About button in the sidebar is readable on light desktops too.
 
  -- Kel Modderman <kelvmod@gmail.com>  Wed, 23 Dec 2026 15:12:37 +1000
