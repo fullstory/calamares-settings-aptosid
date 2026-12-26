@@ -7,6 +7,8 @@ calamares-settings-aptosid (20261227.1) UNRELEASED; urgency=medium
   * aptosid-bootstrap: a minimal install asks the mirror again when the
     installer was opened offline, instead of failing after the disk is
     partitioned.
+  * welcome.conf: check for internet again, with deb.debian.org only, as
+    aptosid.com does not answer. It warns and does not block.
 
  -- Kel Modderman <kelvmod@gmail.com>  Sun, 27 Dec 2026 05:32:05 +1000
 
