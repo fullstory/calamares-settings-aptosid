@@ -25,6 +25,7 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.request
 
 import libcalamares
 
@@ -425,6 +426,16 @@ def bootstrapper(conf):
     return "debootstrap"
 
 
+def reachable(mirror, suite):
+    """Whether the mirror answers for this suite."""
+    url = "{}/dists/{}/InRelease".format(mirror.rstrip("/"), suite)
+    try:
+        urllib.request.urlopen(url, timeout=20).close()
+    except OSError:
+        return False
+    return True
+
+
 def bootstrap_command(tool, conf, arch, suite, mirror, root):
     """The bootstrapper command line, following pyfll's debbootstrap()."""
     include = ",".join(conf.get("bootstrapInclude", []))
@@ -587,11 +598,6 @@ def run():
         return (_("Bootstrap failed"),
                 _("There is no mounted target to bootstrap into."))
 
-    if gs.contains("hasInternet") and not gs.value("hasInternet"):
-        return (_("Bootstrap failed"),
-                _("A minimal install downloads all of its packages and needs "
-                  "a working internet connection."))
-
     efi = gs.value("firmwareType") == "efi"
 
     try:
@@ -604,6 +610,13 @@ def run():
             "/etc/apt/sources.list.d/{}.sources".format(source))
         mirror = stanzas[0]["uris"].split()[0]
         suite = stanzas[0]["suites"].split()[0]
+
+        # hasInternet dates from the start of the installer
+        if (gs.contains("hasInternet") and not gs.value("hasInternet")
+                and not reachable(mirror, suite)):
+            return (_("Bootstrap failed"),
+                    _("A minimal install downloads all of its packages and "
+                      "needs a working internet connection."))
 
         tool = bootstrapper(conf)
         report(_("Bootstrapping a minimal system ({!s} {!s})...")
