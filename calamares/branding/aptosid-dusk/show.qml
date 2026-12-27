@@ -87,7 +87,7 @@ Presentation
             anchors.centerIn: parent
             spacing: 2   // image -> headline only; headline -> body kept at 18 below
             Item {
-                width: 211; height: 350   // 217:360 aspect of the fred canvas
+                width: 181; height: 300   // 217:360 aspect of the fred canvas
                 anchors.horizontalCenter: parent.horizontalCenter
                 Image {
                     anchors.fill: parent

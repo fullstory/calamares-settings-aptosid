@@ -9,6 +9,10 @@ calamares-settings-aptosid (20261227.1) UNRELEASED; urgency=medium
     partitioned.
   * welcome.conf: check for internet again, with deb.debian.org only, as
     aptosid.com does not answer. It warns and does not block.
+  * The installer window keeps its height, so the panel no longer hides
+    the Install button and the progress bar.
+  * The slide with the flying Fred is a little smaller, so its text
+    fits.
 
  -- Kel Modderman <kelvmod@gmail.com>  Sun, 27 Dec 2026 05:32:05 +1000
 
