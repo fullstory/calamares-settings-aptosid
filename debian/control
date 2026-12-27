@@ -12,7 +12,7 @@ Vcs-Browser: https://github.com/fullstory/calamares-settings-aptosid
 Package: calamares-settings-aptosid
 Architecture: all
 Depends: calamares,
-	cdebootstrap | debootstrap,
+	mmdebstrap | cdebootstrap | debootstrap,
 	cracklib-runtime,
 	pkexec,
 	python3,

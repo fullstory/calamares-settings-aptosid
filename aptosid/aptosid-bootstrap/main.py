@@ -430,7 +430,7 @@ def bootstrapper(conf):
     if named:
         libcalamares.utils.warning(
             "unknown bootstrapper {!s} configured; ignoring it".format(named))
-    for tool in ("cdebootstrap", "debootstrap"):
+    for tool in ("mmdebstrap", "cdebootstrap", "debootstrap"):
         if shutil.which(tool):
             return tool
     libcalamares.utils.warning("no bootstrap tool installed on the live system")
@@ -445,8 +445,7 @@ def bootstrap_command(tool, conf, arch, suite, mirror, root):
         command = ["mmdebstrap",
                    "--architectures=" + arch,
                    "--mode=root",
-                   "--format=directory",
-                   "--hook-dir=/usr/share/mmdebstrap/hooks/merged-usr"]
+                   "--format=directory"]
     elif tool == "cdebootstrap":
         command = ["cdebootstrap", "--arch=" + arch]
     else:
@@ -457,6 +456,24 @@ def bootstrap_command(tool, conf, arch, suite, mirror, root):
         command.append("--include=" + include)
     command += [suite, root, mirror]
     return command
+
+
+def bootstrap(tool, conf, arch, suite, mirror, root):
+    """Lay down the base system. mmdebstrap wants an empty folder, but the
+    target has /dev, /run and others mounted already, so it gets a folder of
+    its own on the same disk."""
+    base = os.path.join(root, "bootstrap") if tool == "mmdebstrap" else root
+    run_on_host = libcalamares.utils.host_env_process_output
+    run_on_host(bootstrap_command(tool, conf, arch, suite, mirror, base),
+                OutputProgress(0.02, 0.55))
+    if base != root:
+        mounted = [os.path.join(base, name)
+                   for name in ("dev", "proc", "run", "sys")]
+        if any(os.path.ismount(path) for path in mounted):
+            raise OSError("mmdebstrap left something mounted in " + base)
+        run_on_host(["rm", "-r", "--one-file-system"] + mounted)
+        run_on_host(["cp", "-a", base + "/.", root])
+        shutil.rmtree(base)
 
 
 def prime_apt(root, stanzas):
@@ -713,9 +730,7 @@ def run():
         tool = bootstrapper(conf)
         report(_("Bootstrapping a minimal system ({!s} {!s})...")
                .format(suite, arch), 0.02)
-        libcalamares.utils.host_env_process_output(
-            bootstrap_command(tool, conf, arch, suite, mirror, root),
-            OutputProgress(0.02, 0.55))
+        bootstrap(tool, conf, arch, suite, mirror, root)
 
         if tool == "cdebootstrap":
             # cdebootstrap's runlevel helper has no place in an installed system
