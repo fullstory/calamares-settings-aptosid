@@ -1,0 +1,37 @@
+#!/bin/sh -e
+
+# aptosid-pyfll - ask a fresh pyfll what installing one of its package
+# profiles takes, for the aptosid-bootstrap job.
+#
+# $1 is pyfll's git repository, $2 the profile, $3 the file to write. Of the
+# last 100 commits, the newest one signed by a pyfll developer is used. Needs
+# git, gpg, openssh-client, python3-configobj and python3-debian.
+
+repository="${1}"
+profile="${2}"
+output="${3}"
+
+signer='kelvmod@gmail.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFfCdTL6YznuXIL4QNrD4Edi5De/pDdJmO/Vu6c6F208'
+# has slh's keys
+keyring="/usr/share/keyrings/aptosid-archive-keyring.gpg"
+
+work=$(mktemp -d)
+export GNUPGHOME="${work}/gnupg"
+trap 'gpgconf --kill all; rm -rf "${work}"' EXIT
+mkdir -m 0700 "${GNUPGHOME}"
+gpg --batch --quiet --import "${keyring}"
+echo "${signer}" > "${work}/signers"
+
+git clone --quiet --no-checkout --depth 100 "${repository}" "${work}/pyfll"
+cd "${work}/pyfll"
+git config gpg.ssh.allowedSignersFile "${work}/signers"
+for commit in $(git rev-list --first-parent HEAD) none; do
+	git verify-commit "${commit}" 2>/dev/null && break
+done
+if [ "${commit}" = none ]; then
+	echo "E: ${repository}: no commit signed by a pyfll developer"
+	exit 1
+fi
+git checkout --quiet "${commit}"
+git log -1 --format='Using pyfll %h of %cs, %s'
+bin/calaconf "${profile}" > "${output}"

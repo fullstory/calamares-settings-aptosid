@@ -29,7 +29,8 @@
 # Best-effort: a missing config on either side is not fatal (a flavour may not
 # use greetd at all), mirroring the leading "-" on the old shellprocess command.
 #
-# $1 is the target root mount point (${ROOT} from calamares).
+# $1 is the target root mount point (${ROOT} from calamares), $2 the session of
+# a downloaded desktop: aptosid-live-defaults has set up its greeter.
 
 import os
 import re
@@ -97,6 +98,8 @@ def preserve_greeter_configs(greeter_command, root):
 
 
 def main():
+    if any(sys.argv[2:]):
+        return 0
     root = sys.argv[1] if len(sys.argv) > 1 else "/"
     target = f"{root}/etc/greetd/config.toml"
 

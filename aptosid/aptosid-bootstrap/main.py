@@ -4,12 +4,16 @@
 # SPDX-FileCopyrightText: 2026 Kel Modderman <kelvmod@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-"""Bootstrap a minimal aptosid into the target.
+"""Bootstrap a minimal aptosid, or one of the desktops, into the target.
 
 The alternative to unpacking the live media's readonly filesystem: debootstrap
 a bare system into the target, hand it the live session's own apt
-configuration, and install nothing beyond essential utilities, a kernel and a
-boot loader.
+configuration, and install nothing beyond essential utilities, a kernel, a
+boot loader, and the packages of the desktop if one was chosen.
+
+It runs twice: before partitioning it only asks apt whether all of that can be
+installed today, so that a broken mirror, network or package costs no disk.
+What a desktop takes is asked of pyfll at that time, not baked into the medium.
 
 Everything that shapes the result is read from the running live system - apt
 sources and their keyrings, the kernel metapackage, the boot loader, the
@@ -25,7 +29,7 @@ import os
 import re
 import shutil
 import subprocess
-import urllib.request
+import tempfile
 
 import libcalamares
 
@@ -96,6 +100,13 @@ GRUB_EFI = {
     "arm64": "grub-efi-arm64",
 }
 
+# apt on the live system
+LIVE_APT = ["env", "LC_ALL=C.UTF-8", "apt-get", "-q"] + APT_OPTIONS
+
+# asks a fresh pyfll what a desktop takes, and where the answer goes
+PYFLL = "/usr/share/calamares/helpers/aptosid-pyfll"
+PROFILE_CONF = "/run/aptosid-bootstrap-profile.conf"
+
 status = ""
 
 
@@ -139,18 +150,18 @@ class OutputProgress:
 def host_output(args, check=True):
     """Run a command on the live system, returning its output lines.
 
-    Calamares hands each line over with its newline still attached, so that is
-    stripped here. With *check* false a non-zero exit is not an error and the
-    output produced before it is still returned: calamares leaves the
-    exception's own output empty whenever it collects output line by line, so
-    there is no other way to have both."""
+    Calamares hands the output over as it arrives, so not always in whole lines.
+    With *check* false a non-zero exit is not an error and the output produced
+    before it is still returned: calamares leaves the exception's own output
+    empty whenever it collects output line by line, so there is no other way
+    to have both."""
     lines = []
     try:
         libcalamares.utils.host_env_process_output(args, lines)
     except subprocess.CalledProcessError:
         if check:
             raise
-    return [line.rstrip("\n") for line in lines]
+    return "".join(lines).splitlines()
 
 
 def dpkg_installed(status):
@@ -426,16 +437,6 @@ def bootstrapper(conf):
     return "debootstrap"
 
 
-def reachable(mirror, suite):
-    """Whether the mirror answers for this suite."""
-    url = "{}/dists/{}/InRelease".format(mirror.rstrip("/"), suite)
-    try:
-        urllib.request.urlopen(url, timeout=20).close()
-    except OSError:
-        return False
-    return True
-
-
 def bootstrap_command(tool, conf, arch, suite, mirror, root):
     """The bootstrapper command line, following pyfll's debbootstrap()."""
     include = ",".join(conf.get("bootstrapInclude", []))
@@ -540,10 +541,10 @@ def policy_rc_d(root, deny):
     os.chmod(path, 0o755)
 
 
-def target_packages(conf, arch, efi, partitions):
-    """The full package list for a minimal target: the configured essentials,
-    tools for the filesystems it is being installed onto, and the kernel and
-    boot loader taken from the live system."""
+def target_packages(conf, arch, efi, partitions, install):
+    """The full package list for the target: the configured essentials, tools
+    for the filesystems it is being installed onto, the kernel and boot loader
+    taken from the live system, and the chosen desktop."""
     packages = conf.get("packages", {})
     wanted = list(packages.get("essential", []))
     if efi:
@@ -558,47 +559,145 @@ def target_packages(conf, arch, efi, partitions):
     # cannot fsck what it was installed onto, and an encrypted one cannot
     # unlock its root at all. A filesystem with no entry needs no tools.
     tools = packages.get("filesystems", {})
+    luks = packages.get("luks", [])
+    if partitions is None:
+        # before the partition job any of them may be needed. Not the unlock
+        # packages: a new soname in sid would refuse installs without them
+        wanted += sum([*tools.values(), luks], [])
     for partition in partitions or []:
         wanted += tools.get((partition.get("fs") or "").lower(), [])
     if any(partition.get("luksMapperName") for partition in partitions or []):
-        wanted += packages.get("luks", [])
+        wanted += luks
     unlocks = packages.get("unlock", {})
     for partition in partitions or []:
         wanted += unlocks.get(partition.get("luksUnlock") or "", [])
 
     wanted.append(kernel_metapackage(arch))
     wanted += bootloader_packages(arch, efi)
+    if install:
+        live = packages.get("live", [])
+        wanted += [p for p in install["packages"]["extra"] if p not in live]
+        wanted += packages.get("desktop", [])
 
     # apt would not mind the duplicates a two-ext4 layout produces, but the
     # log reads better without them
     return list(dict.fromkeys(wanted))
 
 
+def attempt(args):
+    """Run a command on the live system. Returns None, or the last thing it
+    said when it failed: from apt's first "E:" line on, if there is one."""
+    lines = []
+    try:
+        libcalamares.utils.host_env_process_output(args, lines)
+    except subprocess.CalledProcessError:
+        output = "\n" + "".join(lines)
+        start = output.find("\nE: ")
+        if start < 0:
+            return output.splitlines()[-5:]
+        return output[start:].split("\n")[1:13]
+    libcalamares.utils.debug("".join(["done: "] + lines[-1:]).strip())
+    return None
+
+
+def simulate(wanted):
+    """Ask apt, on the live system, whether *wanted* can be installed today.
+    Returns None, or what stands in the way."""
+    with tempfile.TemporaryDirectory() as empty:
+        status = os.path.join(empty, "status")
+        open(status, "w").close()
+        return attempt(LIVE_APT + [
+            "-o", "Dir::State::status=" + status,
+            "-o", "Dir::State::extended_states=" + status + ".auto",
+            "--simulate", "install"] + wanted)
+
+
+def check(conf, efi, profile):
+    """See whether the target can be installed today, before anything is
+    written to the disk. Returns None, or what stands in the way."""
+    problem = attempt(LIVE_APT + ["-o", "APT::Update::Error-Mode=any",
+                                  "update"])
+    if problem is None and profile:
+        problem = attempt([PYFLL, conf["pyfll"], profile, PROFILE_CONF])
+    if problem is not None:
+        return problem
+    install = profile_conf(profile)
+    if profile and not install:
+        return ["E: pyfll's answer for {!s} can't be read".format(profile)]
+    arch = host_output(["dpkg", "--print-architecture"])[0].strip()
+    return simulate(conf.get("bootstrapInclude", [])
+                    + keyring_packages(apt_keyrings(live_apt_sources()))
+                    + target_packages(conf, arch, efi, None, install))
+
+
+def profile_conf(profile):
+    """What pyfll said about *profile*. Nothing for the minimal system, or if
+    it can't be read: load_yaml only logs that."""
+    install = libcalamares.utils.load_yaml(PROFILE_CONF) if profile else {}
+    return install if install.get("packages") else {}
+
+
+def run_scripts(root, scripts):
+    """Run the scripts that pyfll runs after installing the same packages into
+    an image. They read the image's settings, which stay on the medium."""
+    defaults = "etc/default/distro"
+    shutil.copy2(os.path.join("/", defaults), os.path.join(root, defaults))
+    work = os.path.join(root, "fll")
+    os.mkdir(work)
+    try:
+        for name, text in scripts.items():
+            with open(os.path.join(work, name), "w") as script:
+                script.write(text)
+            os.chmod(os.path.join(work, name), 0o755)
+            libcalamares.utils.target_env_process_output(
+                ["/fll/" + name, "postinst"])
+    finally:
+        shutil.rmtree(work)
+        os.unlink(os.path.join(root, defaults))
+
+
 def run():
-    """Bootstrap the target when a minimal install was chosen."""
+    """Bootstrap the target when that was chosen over the live system."""
     conf = libcalamares.job.configuration
     gs = libcalamares.globalstorage
 
     mode_key = conf.get("modeKey", "packagechooser_installmode")
     unpack_key = conf.get("unpackKey", "unpackfs")
+    live_item = conf.get("liveItem", "live")
     minimal_item = conf.get("minimalItem", "minimal")
 
-    chosen = gs.value(mode_key) if gs.contains(mode_key) else ""
-    minimal = minimal_item in [item.strip() for item in (chosen or "").split(",")]
+    chosen = (gs.value(mode_key) if gs.contains(mode_key) else "") or live_item
+    # any other item is a pyfll package profile
+    profile = "" if chosen in (live_item, minimal_item) else chosen
 
     # unpackfsc reads this as its "condition", so exactly one of the two runs.
-    gs.insert(unpack_key, not minimal)
-    if not minimal:
+    gs.insert(unpack_key, chosen == live_item)
+    gs.insert("aptosidDesktop", "")
+    if chosen == live_item:
         libcalamares.utils.debug(
             "live install: leaving the readonly filesystem to unpackfsc")
         return None
+
+    efi = gs.value("firmwareType") == "efi"
+    # nothing is mounted before the partition job
+    if not gs.contains("rootMountPoint"):
+        report(_("Checking that all packages can be installed..."), 0.1)
+        problem = check(conf, efi, profile)
+        if problem is not None:
+            return (_("This can't be installed right now"),
+                    _("Nothing on the disk was changed. Check the network, or "
+                      "try again later: the package archive may be changing.")
+                    + "\n\n" + "\n".join(problem))
+        return None
+
+    install = profile_conf(profile)
+    # for the jobs that set up a downloaded desktop
+    gs.insert("aptosidDesktop", install.get("desktop", ""))
 
     root = gs.value("rootMountPoint")
     if not root or not os.path.isdir(root):
         return (_("Bootstrap failed"),
                 _("There is no mounted target to bootstrap into."))
-
-    efi = gs.value("firmwareType") == "efi"
 
     try:
         arch = host_output(["dpkg", "--print-architecture"])[0].strip()
@@ -610,13 +709,6 @@ def run():
             "/etc/apt/sources.list.d/{}.sources".format(source))
         mirror = stanzas[0]["uris"].split()[0]
         suite = stanzas[0]["suites"].split()[0]
-
-        # hasInternet dates from the start of the installer
-        if (gs.contains("hasInternet") and not gs.value("hasInternet")
-                and not reachable(mirror, suite)):
-            return (_("Bootstrap failed"),
-                    _("A minimal install downloads all of its packages and "
-                      "needs a working internet connection."))
 
         tool = bootstrapper(conf)
         report(_("Bootstrapping a minimal system ({!s} {!s})...")
@@ -640,7 +732,12 @@ def run():
             target_apt("update")
 
             wanted = keyring_packages(apt_keyrings(stanzas))
-            wanted += target_packages(conf, arch, efi, gs.value("partitions"))
+            wanted += target_packages(conf, arch, efi,
+                                      gs.value("partitions") or [], install)
+            if install.get("debconf"):
+                libcalamares.utils.target_env_process_output(
+                    ["debconf-set-selections"], None,
+                    "\n".join(install["debconf"]) + "\n")
             if "refind" in wanted:
                 # rEFInd's maintainer script must not install itself to the
                 # ESP here; the bootloader module and the aptosid-refind job
@@ -658,6 +755,8 @@ def run():
             report(_("Installing the base system..."), 0.6)
             libcalamares.utils.debug("installing: {!s}".format(" ".join(wanted)))
             target_apt("install", wanted, OutputProgress(0.6, 0.99))
+            if install.get("scripts"):
+                run_scripts(root, install["scripts"])
         finally:
             policy_rc_d(root, False)
 
