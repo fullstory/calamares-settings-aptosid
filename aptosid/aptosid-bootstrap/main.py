@@ -448,7 +448,9 @@ def bootstrap_command(tool, conf, arch, suite, mirror, root):
     include = ",".join(conf.get("bootstrapInclude", []))
 
     if tool == "mmdebstrap":
-        command = ["mmdebstrap",
+        # mmdebstrap makes every mount private, which would keep the target
+        # mounted in the live system's services after the install
+        command = ["unshare", "--mount", "mmdebstrap",
                    "--architectures=" + arch,
                    "--mode=root",
                    "--format=directory"]
