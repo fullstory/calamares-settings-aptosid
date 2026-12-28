@@ -1,4 +1,4 @@
-calamares-settings-aptosid (20261228.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261229.1) UNRELEASED; urgency=medium
 
   [ Stefan Lippers-Hollmann ]
   * NOT RELEASED YET
@@ -24,8 +24,11 @@ calamares-settings-aptosid (20261228.1) UNRELEASED; urgency=medium
     medium.
   * smartd is switched off when no disk supports SMART, it would fail at
     every boot.
+  * Set the hardware clock: local time next to Windows, UTC without it.
+    The time is right from the first start.
+  * aptosid-bootstrap: no "I:" in front of the messages on the page.
 
- -- Kel Modderman <kelvmod@gmail.com>  Mon, 28 Dec 2026 20:16:51 +1000
+ -- Kel Modderman <kelvmod@gmail.com>  Tue, 29 Dec 2026 00:31:21 +1000
 
 calamares-settings-aptosid (20261223.1) unstable; urgency=medium
 

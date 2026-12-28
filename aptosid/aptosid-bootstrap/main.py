@@ -141,7 +141,7 @@ class OutputProgress:
         # Calamares may hand over one line in two pieces
         found = re.search(r"\d+ upgraded, (\d+) newly installed", self.last + line)
         self.last = line
-        line = line.strip()
+        line = line.strip().removeprefix("I: ")
         if not line:
             return
         global status
