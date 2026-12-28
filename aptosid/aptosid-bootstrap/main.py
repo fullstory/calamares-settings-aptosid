@@ -128,21 +128,27 @@ def report(message, fraction):
 
 class OutputProgress:
     """Show a command's output as the step's status message, creeping the
-    progress bar from *start* towards *end* as lines arrive. Neither
-    debootstrap nor apt report progress usefully, so this is the honest
-    alternative to a bar that sits still for several minutes."""
+    progress bar from *start* towards *end* as lines arrive. Once apt has
+    said how many packages it installs, it prints five lines about each."""
 
     def __init__(self, start, end, step=0.002):
         self.value = start
         self.end = end
         self.step = step
+        self.last = ""
 
     def __call__(self, line):
+        # Calamares may hand over one line in two pieces
+        found = re.search(r"\d+ upgraded, (\d+) newly installed", self.last + line)
+        self.last = line
         line = line.strip()
         if not line:
             return
         global status
-        status = line
+        # the page takes HTML, and a long line would widen it
+        status = "".join(c for c in line if c.isprintable() and c not in "<>&")[:100]
+        if found and not self.step:
+            self.step = (self.end - self.value) / (5 * int(found[1]) + 1)
         self.value = min(self.end, self.value + self.step)
         libcalamares.job.setprogress(self.value)
 
@@ -465,7 +471,7 @@ def bootstrap(tool, conf, arch, suite, mirror, root):
     base = os.path.join(root, "bootstrap") if tool == "mmdebstrap" else root
     run_on_host = libcalamares.utils.host_env_process_output
     run_on_host(bootstrap_command(tool, conf, arch, suite, mirror, base),
-                OutputProgress(0.02, 0.55))
+                OutputProgress(0.02, 0.2))
     if base != root:
         mounted = [os.path.join(base, name)
                    for name in ("dev", "proc", "run", "sys")]
@@ -540,6 +546,13 @@ def drop_bootstrap_entry_token(root, esp):
         os.remove(entry)
     libcalamares.utils.debug(
         "dropped the bootstrap's entry token {!s}".format(token))
+
+
+def splash_theme(root):
+    """Show the medium's boot splash, if the target has one at all."""
+    conf = "etc/plymouth/plymouthd.conf"
+    if all(os.path.exists(os.path.join(top, conf)) for top in ("/", root)):
+        shutil.copy2(os.path.join("/", conf), os.path.join(root, conf))
 
 
 def policy_rc_d(root, deny):
@@ -737,7 +750,7 @@ def run():
             libcalamares.utils.target_env_process_output(
                 ["dpkg", "--purge", "cdebootstrap-helper-rc.d"])
 
-        report(_("Configuring apt in the target system..."), 0.56)
+        report(_("Configuring apt in the target system..."), 0.21)
         stanzas = live_apt_sources()
         prime_apt(root, stanzas)
         write_resolv_conf(root)
@@ -767,9 +780,10 @@ def run():
                         ["debconf-set-selections"], None,
                         package + " grub2/force_efi_extra_removable boolean true\n")
 
-            report(_("Installing the base system..."), 0.6)
+            report(_("Installing the base system..."), 0.25)
             libcalamares.utils.debug("installing: {!s}".format(" ".join(wanted)))
-            target_apt("install", wanted, OutputProgress(0.6, 0.99))
+            target_apt("install", wanted, OutputProgress(0.25, 0.99, 0))
+            splash_theme(root)
             if install.get("scripts"):
                 run_scripts(root, install["scripts"])
         finally:

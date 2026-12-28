@@ -1,4 +1,4 @@
-calamares-settings-aptosid (20261227.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261228.1) UNRELEASED; urgency=medium
 
   [ Stefan Lippers-Hollmann ]
   * NOT RELEASED YET
@@ -19,8 +19,13 @@ calamares-settings-aptosid (20261227.1) UNRELEASED; urgency=medium
   * aptosid-bootstrap: bootstrap with mmdebstrap, it copes with a mirror
     that is being updated.
   * A downloaded LXQt or labwc keeps all of its settings.
+  * The progress bar moves evenly during a download.
+  * A downloaded desktop shows the boot splash of the installation
+    medium.
+  * smartd is switched off when no disk supports SMART, it would fail at
+    every boot.
 
- -- Kel Modderman <kelvmod@gmail.com>  Sun, 27 Dec 2026 05:32:05 +1000
+ -- Kel Modderman <kelvmod@gmail.com>  Mon, 28 Dec 2026 20:16:51 +1000
 
 calamares-settings-aptosid (20261223.1) unstable; urgency=medium
 
