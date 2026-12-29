@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20261229.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20261229.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * aptosid-bootstrap: before the disk is partitioned, ask apt whether all
     packages can be installed today.
   * welcome.conf: check for internet again, with deb.debian.org only, as
