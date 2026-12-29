@@ -30,6 +30,8 @@ calamares-settings-aptosid (20261229.1) UNRELEASED; urgency=medium
   * Depends: os-prober, it finds Windows for the hardware clock.
   * aptosid-bootstrap: the new system is no longer mounted in other
     programs after an installation.
+  * The new user gets a picture in the home too, the live system no
+    longer has one in /etc/skel.
 
  -- Kel Modderman <kelvmod@gmail.com>  Tue, 29 Dec 2026 00:31:21 +1000
 
