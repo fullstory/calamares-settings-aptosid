@@ -32,6 +32,8 @@ calamares-settings-aptosid (20261229.1) UNRELEASED; urgency=medium
     programs after an installation.
   * The new user gets a picture in the home too, the live system no
     longer has one in /etc/skel.
+  * The live medium's SSH key goes to the new user only, no longer to
+    every later user through /etc/skel.
 
  -- Kel Modderman <kelvmod@gmail.com>  Tue, 29 Dec 2026 00:31:21 +1000
 
