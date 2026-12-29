@@ -6,9 +6,9 @@
 #
 """Give a downloaded desktop the defaults that a live boot sets up.
 
-LXQt and the greetd sessions are configured by fll_desktop at every live boot.
-A live install copies the result; a downloaded one runs the script in the
-target, once the keyboard is configured and before the user gets /etc/skel.
+The greetd sessions are configured by fll_desktop at every live boot. A live
+install copies the result; a downloaded one runs the script in the target, once
+the keyboard is configured.
 """
 
 import os
@@ -36,8 +36,7 @@ def run():
     if not desktop:
         return None
     root = gs.value("rootMountPoint")
-    greetd = os.path.exists(os.path.join(root, "usr/sbin/greetd"))
-    if not greetd and not desktop.startswith("lxqt"):
+    if not os.path.exists(os.path.join(root, "usr/sbin/greetd")):
         return None
 
     user = gs.value("autoLoginUser") if gs.contains("autoLoginUser") else ""
@@ -52,10 +51,4 @@ def run():
              ". /fll/fll_desktop", "sh", desktop, user or ""])
     finally:
         shutil.rmtree(work)
-
-    if not greetd:
-        # displaymanager's to write
-        conf = os.path.join(root, "etc/sddm.conf.d", (user or "nobody") + ".conf")
-        if os.path.exists(conf):
-            os.unlink(conf)
     return None
