@@ -1,9 +1,5 @@
-calamares-settings-aptosid (20270101.1) UNRELEASED; urgency=medium
+calamares-settings-aptosid (20270101.1) unstable; urgency=medium
 
-  [ Stefan Lippers-Hollmann ]
-  * NOT RELEASED YET
-
-  [ Kel Modderman ]
   * aptosid-bootstrap: a downloaded system gets the pins of
     /etc/apt/preferences too. On arm64 it then installs the same kernel
     as the live system.
