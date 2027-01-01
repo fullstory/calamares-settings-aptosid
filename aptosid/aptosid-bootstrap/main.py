@@ -502,6 +502,11 @@ def prime_apt(root, stanzas):
             if os.path.isfile(source):
                 shutil.copy2(source, os.path.join(target_dir, name))
 
+    preferences = "etc/apt/preferences"
+    if os.path.isfile(os.path.join("/", preferences)):
+        shutil.copy2(os.path.join("/", preferences),
+                     os.path.join(root, preferences))
+
     sources_list = os.path.join(root, "etc/apt/sources.list")
     if os.path.isfile(sources_list):
         os.unlink(sources_list)
